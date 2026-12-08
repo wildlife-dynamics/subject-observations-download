@@ -240,6 +240,20 @@ workflow:
       prefix: "observation_details__"
       duplicate_strategy: "suffix"
 
+  # The "Subject Subtype" grouper's const is subject__subtype, which saved workflows store,
+  # so rename the column to match it rather than changing the const.
+  - name: Rename Subject Subtype Column
+    id: rename_subject_subtype
+    task: map_columns
+    partial:
+      df: ${{ workflow.drop_observation_details_prefix.return }}
+      drop_columns: []
+      retain_columns: []
+      rename_columns:
+        subject__subject_subtype: "subject__subtype"
+      raise_if_not_found: false
+      duplicate_strategy: "suffix"
+
   # === FILTER DATA (location filter) ===
   - title: Filter Data
     type: task-group
@@ -250,7 +264,7 @@ workflow:
         id: filter_obs
         task: apply_reloc_coord_filter
         partial:
-          df: ${{ workflow.drop_observation_details_prefix.return }}
+          df: ${{ workflow.rename_subject_subtype.return }}
           roi_gdf: null
           roi_name: null
           reset_index: false
