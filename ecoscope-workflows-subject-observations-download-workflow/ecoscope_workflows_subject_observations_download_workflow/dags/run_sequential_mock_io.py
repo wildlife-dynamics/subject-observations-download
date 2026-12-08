@@ -86,7 +86,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("workflow_details")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -94,6 +93,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(**(params.get("workflow_details") or {}))
         .call()
     )
@@ -103,7 +103,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("er_client_name")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -111,6 +110,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(**(params.get("er_client_name") or {}))
         .call()
     )
@@ -120,7 +120,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("time_range")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -128,6 +127,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(time_format="%d %b %Y %H:%M:%S", **(params.get("time_range") or {}))
         .call()
     )
@@ -137,7 +137,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("get_timezone")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -145,6 +144,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(time_range=time_range, **(params.get("get_timezone") or {}))
         .call()
     )
@@ -154,7 +154,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         # 🧪 validation omitted for mocked IO task (returns pre-loaded example data)
         .set_task_instance_id("subject_obs")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -162,6 +161,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             client=er_client_name,
             time_range=time_range,
@@ -172,18 +172,20 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del er_client_name
+
     warn_if_mixed_subtype = (
         task(mixed_subtype_warning)
         .validate()
         .set_task_instance_id("warn_if_mixed_subtype")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(subject_obs=subject_obs, **(params.get("warn_if_mixed_subtype") or {}))
         .call()
     )
@@ -193,7 +195,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("convert_to_user_timezone")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -201,6 +202,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=subject_obs,
             timezone=get_timezone,
@@ -210,12 +212,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del get_timezone, subject_obs
+
     drop_extra_prefix = (
         task(drop_column_prefix)
         .validate()
         .set_task_instance_id("drop_extra_prefix")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -223,6 +226,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=convert_to_user_timezone,
             prefix="extra__",
@@ -232,12 +236,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del convert_to_user_timezone
+
     normalize_observation_details = (
         task(normalize_json_column)
         .validate()
         .set_task_instance_id("normalize_observation_details")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -245,6 +250,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=drop_extra_prefix,
             column="observation_details",
@@ -255,12 +261,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del drop_extra_prefix
+
     drop_observation_details_prefix = (
         task(drop_column_prefix)
         .validate()
         .set_task_instance_id("drop_observation_details_prefix")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -268,6 +275,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=normalize_observation_details,
             prefix="observation_details__",
@@ -277,12 +285,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
-    filter_obs = (
-        task(apply_reloc_coord_filter)
+    del normalize_observation_details
+
+    rename_subject_subtype = (
+        task(map_columns)
         .validate()
-        .set_task_instance_id("filter_obs")
+        .set_task_instance_id("rename_subject_subtype")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -290,8 +299,36 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=drop_observation_details_prefix,
+            drop_columns=[],
+            retain_columns=[],
+            rename_columns={"subject__subject_subtype": "subject__subtype"},
+            raise_if_not_found=False,
+            duplicate_strategy="suffix",
+            **(params.get("rename_subject_subtype") or {}),
+        )
+        .call()
+    )
+
+    del drop_observation_details_prefix
+
+    filter_obs = (
+        task(apply_reloc_coord_filter)
+        .validate()
+        .set_task_instance_id("filter_obs")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=rename_subject_subtype,
             roi_gdf=None,
             roi_name=None,
             reset_index=False,
@@ -300,12 +337,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del rename_subject_subtype
+
     groupers = (
         task(set_groupers)
         .validate()
         .set_task_instance_id("groupers")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -313,6 +351,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(**(params.get("groupers") or {}))
         .call()
     )
@@ -322,7 +361,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("obs_add_temporal_index")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -330,6 +368,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=filter_obs,
             time_col="fixtime",
@@ -341,12 +380,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del filter_obs
+
     split_obs_groups = (
         task(split_groups)
         .validate()
         .set_task_instance_id("split_obs_groups")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -354,6 +394,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=obs_add_temporal_index,
             groupers=groupers,
@@ -362,12 +403,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del obs_add_temporal_index
+
     customize_columns = (
         task(map_columns)
         .validate()
         .set_task_instance_id("customize_columns")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -375,6 +417,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             rename_columns={},
             retain_columns=[],
@@ -390,7 +433,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("sql_query")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -398,22 +440,25 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(sanitize=True, columns=None, **(params.get("sql_query") or {}))
         .mapvalues(argnames=["df"], argvalues=customize_columns)
     )
+
+    del customize_columns
 
     persist_observations = (
         task(persist_grouped_dfs_for_results_download)
         .validate()
         .set_task_instance_id("persist_observations")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             grouped_dfs=sql_query,
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
@@ -424,12 +469,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del sql_query, persist_observations
+
     generate_maps = (
         task(invert_bool)
         .validate()
         .set_task_instance_id("generate_maps")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -437,6 +483,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(**(params.get("generate_maps") or {}))
         .call()
     )
@@ -446,7 +493,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("skip_map_generation")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -454,16 +500,18 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(skip=generate_maps, **(params.get("skip_map_generation") or {}))
         .mapvalues(argnames=["df"], argvalues=split_obs_groups)
     )
+
+    del split_obs_groups, generate_maps
 
     set_obs_map_title = (
         task(set_string_var)
         .validate()
         .set_task_instance_id("set_obs_map_title")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -471,6 +519,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             var="Subject Group Observations Map",
             **(params.get("set_obs_map_title") or {}),
@@ -483,7 +532,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("base_map_defs")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -491,6 +539,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(**(params.get("base_map_defs") or {}))
         .call()
     )
@@ -500,7 +549,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("colormap_obs")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -508,6 +556,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             subject_id_column="subject__id",
             output_column="subject_colormap",
@@ -520,12 +569,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .mapvalues(argnames=["df"], argvalues=skip_map_generation)
     )
 
+    del skip_map_generation
+
     sort_subject_names = (
         task(sort_values)
         .validate()
         .set_task_instance_id("sort_subject_names")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -533,6 +583,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             column_name="subject__name",
             ascending=True,
@@ -542,12 +593,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .mapvalues(argnames=["df"], argvalues=colormap_obs)
     )
 
+    del colormap_obs
+
     rename_display_columns = (
         task(map_columns)
         .validate()
         .set_task_instance_id("rename_display_columns")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -555,6 +607,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             drop_columns=["id"],
             retain_columns=[],
@@ -571,12 +624,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .mapvalues(argnames=["df"], argvalues=sort_subject_names)
     )
 
+    del sort_subject_names
+
     obs_map_layers = (
         task(create_point_layer)
         .validate()
         .set_task_instance_id("obs_map_layers")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -585,6 +639,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             layer_style={"fill_color_column": "subject_colormap", "get_radius": 5},
             legend={"label_column": "Subject Name", "color_column": "subject_colormap"},
@@ -594,12 +649,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .mapvalues(argnames=["geodataframe"], argvalues=rename_display_columns)
     )
 
+    del rename_display_columns
+
     obs_ecomap = (
         task(draw_ecomap)
         .validate()
         .set_task_instance_id("obs_ecomap")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -607,6 +663,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             tile_layers=base_map_defs,
             north_arrow_style={"placement": "top-left"},
@@ -624,12 +681,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .mapvalues(argnames=["geo_layers"], argvalues=obs_map_layers)
     )
 
+    del base_map_defs, obs_map_layers
+
     ecomap_html_urls = (
         task(persist_text)
         .validate()
         .set_task_instance_id("ecomap_html_urls")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -637,6 +695,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             filename_suffix="v2",
@@ -645,18 +704,20 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .mapvalues(argnames=["text"], argvalues=obs_ecomap)
     )
 
+    del obs_ecomap
+
     obs_map_widgets_single_views = (
         task(create_map_widget_single_view)
         .validate()
         .set_task_instance_id("obs_map_widgets_single_views")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             title=set_obs_map_title,
             **(params.get("obs_map_widgets_single_views") or {}),
@@ -664,12 +725,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .map(argnames=["view", "data"], argvalues=ecomap_html_urls)
     )
 
+    del set_obs_map_title, ecomap_html_urls
+
     obs_grouped_map_widget = (
         task(merge_widget_views)
         .validate()
         .set_task_instance_id("obs_grouped_map_widget")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -677,6 +739,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             widgets=obs_map_widgets_single_views,
             **(params.get("obs_grouped_map_widget") or {}),
@@ -684,12 +747,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del obs_map_widgets_single_views
+
     subject_observations_dashboard = (
         task(gather_dashboard)
         .validate()
         .set_task_instance_id("subject_observations_dashboard")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -697,6 +761,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             details=workflow_details,
             widgets=[obs_grouped_map_widget],
@@ -706,6 +771,14 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             **(params.get("subject_observations_dashboard") or {}),
         )
         .call()
+    )
+
+    del (
+        workflow_details,
+        time_range,
+        warn_if_mixed_subtype,
+        groupers,
+        obs_grouped_map_widget,
     )
 
     return subject_observations_dashboard

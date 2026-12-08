@@ -5,17 +5,23 @@
 
 ```yaml
 # fingerprint:
-artifacts_sha256_basic: 9f2919501db08c2c58437ba8514de1140b82e8c107b9c5ab9e6b03d4da9d85dd
-artifacts_sha256_strict: 6a5ef3fa9b98ac24b8e3fdf9acbfce52a9c2b1c901f24e4757a4059184d8611b
+artifacts_sha256_basic: 1efd14b14f80404f30655b3800ee42ecc10f2ff1a9ef430c4996ec2c4e8560b4
+artifacts_sha256_strict: 723a7bcb60af170748c2775b29b6628d819b3eaa3130000c319e67cc8319ed3c
 installed_requirements:
 - channel: https://repo.prefix.dev/ecoscope-workflows/
   name: ecoscope-platform
-  version: {version: ==2.31.0}
+  version: {version: ==2.43.2}
+- channel: https://repo.prefix.dev/ecoscope-workflows/
+  name: ecoscope-earthranger-io-core
+  version: {version: ==0.0.29}
+- channel: conda-forge
+  name: opentelemetry-propagator-gcp
+  version: {version: ==1.15.0}
 - channel: conda-forge
   name: pydeck
   version: {version: ==0.9.2}
 params_sha256: a43e16a129ce6580851e80d13de8754e82dd73421bed5bb00f404b2c2cb5b82d
-spec_sha256: 28a017e3800e6ab21ac93a994a297f6ffad48b10cfeff93f8b20bde7afe353de
+spec_sha256: 57bba0dd3b440ae9a32633975361c200f369a4e9997a57264bc160450cb5df28
 
 ```
 
