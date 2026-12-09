@@ -48,7 +48,7 @@ requirements:
     version: "==2.43.2"
     channel: https://repo.prefix.dev/ecoscope-workflows/
   - name: ecoscope-earthranger-io-core
-    version: "==0.0.29"
+    version: "==0.0.28"
     channel: https://repo.prefix.dev/ecoscope-workflows/
   - name: opentelemetry-propagator-gcp
     version: ">=1.9.0,<2"
