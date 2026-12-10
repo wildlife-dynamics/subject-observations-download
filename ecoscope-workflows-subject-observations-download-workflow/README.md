@@ -6,14 +6,14 @@
 ```yaml
 # fingerprint:
 artifacts_sha256_basic: 1efd14b14f80404f30655b3800ee42ecc10f2ff1a9ef430c4996ec2c4e8560b4
-artifacts_sha256_strict: e27046f62edabe32d418ba4615287e83057ef2dd8a527d5a848dde752836a42f
+artifacts_sha256_strict: 99d77d706a31b3592c3ce70e7753ca464774373876a04ca88f415a45e7f1a047
 installed_requirements:
 - channel: https://repo.prefix.dev/ecoscope-workflows/
   name: ecoscope-platform
   version: {version: ==2.43.2}
 - channel: https://repo.prefix.dev/ecoscope-workflows/
   name: ecoscope-earthranger-io-core
-  version: {version: ==0.0.28}
+  version: {version: ==0.0.31}
 - channel: conda-forge
   name: opentelemetry-propagator-gcp
   version: {version: ==1.15.0}

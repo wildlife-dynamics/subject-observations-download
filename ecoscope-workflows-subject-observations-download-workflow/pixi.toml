@@ -20,7 +20,7 @@ version = "==2.43.2"
 channel = "https://repo.prefix.dev/ecoscope-workflows/"
 
 [dependencies.ecoscope-earthranger-io-core]
-version = "==0.0.28"
+version = "==0.0.31"
 channel = "https://repo.prefix.dev/ecoscope-workflows/"
 
 [dependencies.opentelemetry-propagator-gcp]
