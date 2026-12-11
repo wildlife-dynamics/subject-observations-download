@@ -559,7 +559,7 @@ environments:
       - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/wt-task-0.3.0-pyh4616a5c_0.conda
       - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/wt-task-gcp-0.3.0-pyh4616a5c_0.conda
       - pypi: ./qa-wheels/ecoscope-2.43.3.dev1-py3-none-any.whl
-      - pypi: ./qa-wheels/wt_task-0.3.1.dev1-py3-none-any.whl
+      - pypi: ./qa-wheels/wt_task-0.3.1.dev2-py3-none-any.whl
       linux-aarch64-linux-4-4-0:
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/_openmp_mutex-4.5-20_gnu.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/aiohttp-3.14.5-py312he7c6268_1.conda
@@ -1076,7 +1076,7 @@ environments:
       - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/wt-task-0.3.0-pyh4616a5c_0.conda
       - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/wt-task-gcp-0.3.0-pyh4616a5c_0.conda
       - pypi: ./qa-wheels/ecoscope-2.43.3.dev1-py3-none-any.whl
-      - pypi: ./qa-wheels/wt_task-0.3.1.dev1-py3-none-any.whl
+      - pypi: ./qa-wheels/wt_task-0.3.1.dev2-py3-none-any.whl
       osx-64:
       - conda: https://conda.anaconda.org/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/adwaita-icon-theme-51.0-unix_0.conda
@@ -1573,7 +1573,7 @@ environments:
       - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/wt-task-0.3.0-pyh4616a5c_0.conda
       - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/wt-task-gcp-0.3.0-pyh4616a5c_0.conda
       - pypi: ./qa-wheels/ecoscope-2.43.3.dev1-py3-none-any.whl
-      - pypi: ./qa-wheels/wt_task-0.3.1.dev1-py3-none-any.whl
+      - pypi: ./qa-wheels/wt_task-0.3.1.dev2-py3-none-any.whl
       osx-arm64:
       - conda: https://conda.anaconda.org/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/adwaita-icon-theme-51.0-unix_0.conda
@@ -2064,7 +2064,7 @@ environments:
       - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/wt-task-0.3.0-pyh4616a5c_0.conda
       - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/wt-task-gcp-0.3.0-pyh4616a5c_0.conda
       - pypi: ./qa-wheels/ecoscope-2.43.3.dev1-py3-none-any.whl
-      - pypi: ./qa-wheels/wt_task-0.3.1.dev1-py3-none-any.whl
+      - pypi: ./qa-wheels/wt_task-0.3.1.dev2-py3-none-any.whl
       win-64:
       - conda: https://conda.anaconda.org/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/affine-3.0.1-pyhecae5ae_0.conda
@@ -2525,7 +2525,7 @@ environments:
       - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/wt-task-gcp-0.3.0-pyh4616a5c_0.conda
       - conda: https://repo.prefix.dev/ecoscope-workflows/win-64/astropy-base-7.2.0-strip_manifest_h196c9fc_0.conda
       - pypi: ./qa-wheels/ecoscope-2.43.3.dev1-py3-none-any.whl
-      - pypi: ./qa-wheels/wt_task-0.3.1.dev1-py3-none-any.whl
+      - pypi: ./qa-wheels/wt_task-0.3.1.dev2-py3-none-any.whl
   runner:
     channels:
     - url: https://repo.prefix.dev/ecoscope-workflows/
@@ -36818,7 +36818,7 @@ packages:
   name: wt-runner-gcp
   version: 0.3.5.dev1
   requires_python: '>=3.13,<3.14'
-- pypi: ./qa-wheels/wt_task-0.3.1.dev1-py3-none-any.whl
+- pypi: ./qa-wheels/wt_task-0.3.1.dev2-py3-none-any.whl
   name: wt-task
-  version: 0.3.1.dev1
+  version: 0.3.1.dev2
   requires_python: '>=3.10'

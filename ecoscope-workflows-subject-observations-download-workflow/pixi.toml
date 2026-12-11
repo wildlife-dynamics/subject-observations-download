@@ -58,7 +58,7 @@ channel = "https://repo.prefix.dev/ecoscope-workflows/"
 # QA-only hand edit (Q4 wave canary, never merged): ecoscope and wt code from rc wheels.
 [pypi-dependencies]
 ecoscope = { path = "qa-wheels/ecoscope-2.43.3.dev1-py3-none-any.whl" }
-wt-task = { path = "qa-wheels/wt_task-0.3.1.dev1-py3-none-any.whl" }
+wt-task = { path = "qa-wheels/wt_task-0.3.1.dev2-py3-none-any.whl" }
 
 [feature.runner.dependencies.wt-runner-gcp]
 version = ">=0.3.4,<1.0.0"
