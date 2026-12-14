@@ -43,7 +43,7 @@ metadata:
 
 requirements:
   - name: ecoscope-platform
-    version: ">=2.31.0, <2.32.0"
+    version: ">=2.43.0, <2.44.0"
     channel: https://repo.prefix.dev/ecoscope-workflows/
   # ecoscope-platform already declares this exact pydeck dependency. it is
   # re-stated here as a workaround for a known issue. for further detail, see:
@@ -404,9 +404,47 @@ workflow:
           argnames: df
           argvalues: ${{ workflow.sort_subject_names.return }}
 
+      # The native map reads the layer's rows from a GeoArrow parquet file. A group
+      # with nothing to draw is skipped on both the gdf and the url side, so
+      # `groupbykey` drops it and the layer only sees complete (gdf, url) pairs.
+      - name: Keep observation groups with geometry
+        id: obs_for_map
+        task: maybe_skip_df
+        skipif:
+          conditions:
+            - any_is_empty_df
+            - any_dependency_skipped
+            - all_geometry_are_none
+        partial:
+          skip: false
+        mapvalues:
+          argnames: df
+          argvalues: ${{ workflow.rename_display_columns.return }}
+
+      - name: Persist observations for the map
+        id: persist_obs_for_map
+        task: persist_geoarrow_for_pydeck
+        partial:
+          root_path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
+          filename: null
+        mapvalues:
+          argnames: gdf
+          argvalues: ${{ workflow.obs_for_map.return }}
+
+      - name: Combine observation gdf and data url
+        id: combine_obs_gdf_and_url
+        task: groupbykey
+        skipif:
+          conditions:
+            - never
+        partial:
+          iterables:
+            - ${{ workflow.obs_for_map.return }}
+            - ${{ workflow.persist_obs_for_map.return }}
+
       - name: Create map layer for each observation group
         id: obs_map_layers
-        task: create_point_layer
+        task: create_geoarrow_scatterplot_layer
         skipif:
           conditions:
             - any_is_empty_df
@@ -414,48 +452,39 @@ workflow:
             - all_geometry_are_none
         partial:
           layer_style:
-            fill_color_column: "subject_colormap"
+            get_fill_color: "subject_colormap"
             get_radius: 5
           legend:
+            title: "Subject"
             label_column: "Subject Name"
             color_column: "subject_colormap"
+          zoom: false
           tooltip_columns: ["Time", "Subject Name", "Subject Subtype", "Subject Sex"]
         mapvalues:
-          argnames: geodataframe
-          argvalues: ${{ workflow.rename_display_columns.return }}
+          argnames: [geodataframe, data_url]
+          argvalues: ${{ workflow.combine_obs_gdf_and_url.return }}
 
       - name: Draw Ecomaps for each observation group
         id: obs_ecomap
-        task: draw_ecomap
+        task: draw_map
         partial:
+          output_type: json
           tile_layers: ${{ workflow.base_map_defs.return }}
-          north_arrow_style:
-            placement: "top-left"
           legend_style:
-            title: "Subject"
             format_title: false
             placement: "bottom-right"
           static: false
           title: null
+          view_state: null
           max_zoom: 20
           widget_id: ${{ workflow.set_obs_map_title.return }}
         mapvalues:
           argnames: geo_layers
           argvalues: ${{ workflow.obs_map_layers.return }}
 
-      - name: Persist ecomap as Text
-        id: ecomap_html_urls
-        task: persist_text
-        partial:
-          root_path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
-          filename_suffix: "v2"
-        mapvalues:
-          argnames: text
-          argvalues: ${{ workflow.obs_ecomap.return }}
-
       - name: Create Map Widgets for Observations
         id: obs_map_widgets_single_views
-        task: create_map_widget_single_view
+        task: create_map_v2_widget_single_view
         skipif:
           conditions:
             - never
@@ -463,8 +492,7 @@ workflow:
           title: ${{ workflow.set_obs_map_title.return }}
         map:
           argnames: [view, data]
-          argvalues: ${{ workflow.ecomap_html_urls.return }}
-
+          argvalues: ${{ workflow.obs_ecomap.return }}
       - name: Merge EcoMap Widget Views
         id: obs_grouped_map_widget
         task: merge_widget_views
