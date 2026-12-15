@@ -406,7 +406,7 @@ workflow:
 
       # The native map reads the layer's rows from a GeoArrow parquet file. A group
       # with nothing to draw is skipped on both the gdf and the url side, so
-      # `groupbykey` drops it and the layer only sees complete (gdf, url) pairs.
+      # the pair keeps it as a skip and its map shows an empty view.
       - name: Keep observation groups with geometry
         id: obs_for_map
         task: maybe_skip_df
@@ -433,7 +433,7 @@ workflow:
 
       - name: Combine observation gdf and data url
         id: combine_obs_gdf_and_url
-        task: groupbykey
+        task: groupbykey_passthrough_skip
         skipif:
           conditions:
             - never
