@@ -245,12 +245,12 @@ with-filter:
           opacity: 1.0
 
 value-grouper:
-  name: Value Grouper by Subject Name
+  name: Value Grouper by Subject Name and Subject Subtype
   mock_io: true
   params:
     workflow_details:
       name: "Subject Observations Download"
-      description: "Subject observations grouped by subject name."
+      description: "Subject observations grouped by subject name and subtype."
     er_client_name:
       data_source:
         name: "mep_dev"
@@ -267,6 +267,7 @@ value-grouper:
     groupers:
       groupers:
         - index_name: "subject__name"
+        - index_name: "subject__subtype"
     persist_observations:
       filetypes: ["csv"]
     base_map_defs:
